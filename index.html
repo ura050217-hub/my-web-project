@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart LOTO - 스마트 팩토리 안전 검증 시스템</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for High-Tech feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .tech-font {
+            font-family: 'Chakra Petch', sans-serif;
+        }
+        /* Mobile Frame Styling */
+        .phone-container {
+            box-shadow: 0px 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 12px solid #1e293b;
+            border-radius: 40px;
+        }
+        /* Pulse Animation for Warning State */
+        @keyframes pulse-red {
+            0%, 100% { background-color: rgba(239, 68, 68, 0.2); }
+            50% { background-color: rgba(239, 68, 68, 0.5); }
+        }
+        .pulse-danger {
+            animation: pulse-red 2s infinite;
+        }
+        
+        /* Pulse Animation for LOTO Active State on Mobile */
+        @keyframes pulse-border-red {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.4); box-shadow: 0 0 10px rgba(239, 68, 68, 0.1); }
+            50% { border-color: rgba(239, 68, 68, 0.9); box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
+        }
+        .pulse-phone-lock {
+            animation: pulse-border-red 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-slate-950 border-b border-slate-800 px-6 py-4 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <span class="bg-amber-500 text-slate-950 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider tech-font">Industrial Safety</span>
+                <h1 class="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                    🛡️ <span class="text-amber-400">Smart LOTO</span> 산업 재해 예방 및 다중 안전 검증 시스템
+                </h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-slate-400 text-sm">현재 시뮬레이터 모드 :</span>
+                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-medium px-3 py-1 rounded-full flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 실시간 웹 프로토타입 활성화
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 w-full flex-grow">
+        
+        <!-- Left: Real-world Accident Scenarios & App Working Mechanism -->
+        <section class="lg:col-span-4 space-y-4">
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4 h-full flex flex-col justify-between">
+                <div>
+                    <div class="border-b border-slate-800 pb-3">
+                        <h2 class="text-lg font-bold text-amber-400 flex items-center gap-2">
+                            🚨 실제 발생가능 사고 시나리오
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            현장에서 직접 겪는 휴먼 에러 참사 시나리오를 선택하여 스마트 LOTO 시스템의 알고리즘 제어 성능을 검증하십시오.
+                        </p>
+                    </div>
+
+                    <!-- SCENARIO 1 -->
+                    <div class="mt-4 bg-slate-900 p-4 rounded-xl border border-slate-800 hover:border-red-500/50 transition cursor-pointer group" onclick="setScenario(1)">
+                        <span class="text-[10px] uppercase font-bold text-red-500 tracking-wider">시나리오 01 · 다중 협착 위협</span>
+                        <h3 class="text-sm font-semibold text-white mt-1 group-hover:text-red-400 transition">다중 정비 시 소통 오류 사망 사고</h3>
+                        <div class="text-[11px] text-slate-400 mt-2 space-y-2 leading-relaxed">
+                            <p class="bg-red-500/10 text-red-400 p-2 rounded border border-red-500/20">
+                                <b>💥 실제 사고:</b> A, B조가 동시에 기계를 수리하던 중, A조가 정비를 마치고 자기 자물쇠를 풀자 기계가 정비 완료된 줄 알고 타인이 전원을 켜서 내부 정비 중이던 B조 작업자가 기계에 말려 들어가 사망.
+                            </p>
+                            <p class="bg-emerald-500/10 text-emerald-400 p-2 rounded border border-emerald-500/20">
+                                <b>🛡️ 스마트 앱 작동방식:</b> 여러 조가 등록 시 서버가 각 조의 세션을 모두 추적하며, A조가 앱으로 해제 신호를 주어도 B조가 여전히 잠금 상태라면 마스터 락(Power Locked)을 절대 해제하지 않고 유지함.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- SCENARIO 2 -->
+                    <div class="mt-4 bg-slate-900 p-4 rounded-xl border border-slate-800 hover:border-red-500/50 transition cursor-pointer group" onclick="setScenario(2)">
+                        <span class="text-[10px] uppercase font-bold text-red-500 tracking-wider">시나리오 02 · 감전 사고 위협</span>
+                        <h3 class="text-sm font-semibold text-white mt-1 group-hover:text-red-400 transition">미해제 퇴근 시 무단 절단 감전 사고</h3>
+                        <div class="text-[11px] text-slate-400 mt-2 space-y-2 leading-relaxed">
+                            <p class="bg-red-500/10 text-red-400 p-2 rounded border border-red-500/20">
+                                <b>💥 실제 사고:</b> 작업자 강 씨가 피로로 LOTO를 안 풀고 퇴근하자, 공장 가동이 급한 관리자가 "안에 아무도 없겠지"라며 절단기로 자물쇠를 무단으로 자르고 전원을 넣었다가 내부의 교대 정비자가 고압선에 감전사.
+                            </p>
+                            <p class="bg-emerald-500/10 text-emerald-400 p-2 rounded border border-emerald-500/20">
+                                <b>🛡️ 스마트 앱 작동방식:</b> 생체 열쇠가 묶여있는 비상 상황 발생 시, 임의 해제가 불가능합니다. [위치 측위(Geo-fencing)를 통한 퇴근 증명] ➡️ [최고책임자 2인의 교차 디지털 서명] ➡️ [현장 블랙박스 사진 강제 등록]의 안전 결재 파이프라인을 거쳐야만 원격 예외 해제가 승인됩니다.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- SCENARIO 3 -->
+                    <div class="mt-4 bg-slate-900 p-4 rounded-xl border border-slate-800 hover:border-red-500/50 transition cursor-pointer group" onclick="setScenario(3)">
+                        <span class="text-[10px] uppercase font-bold text-red-500 tracking-wider">시나리오 03 · 기계 오작동 위협</span>
+                        <h3 class="text-sm font-semibold text-white mt-1 group-hover:text-red-400 transition">어두운 현장에서의 물리적 오체결 사고</h3>
+                        <div class="text-[11px] text-slate-400 mt-2 space-y-2 leading-relaxed">
+                            <p class="bg-red-500/10 text-red-400 p-2 rounded border border-red-500/20">
+                                <b>💥 실제 사고:</b> 작업자가 1호기를 수리하기 위해 전원을 내려야 했으나 어둡고 혼란스러운 분전반에서 착각해 2호기 전원을 차단하고 자물쇠를 체결. 안전한 줄 알고 1호기를 만졌다가 1호기가 작동하여 절단 사고 발생.
+                            </p>
+                            <p class="bg-emerald-500/10 text-emerald-400 p-2 rounded border border-emerald-500/20">
+                                <b>🛡️ 스마트 앱 작동방식:</b> 작업자 앱에 배정된 설비 ID(NFC 고유키)와 실제 접촉한 NFC 코드를 교차 비교하여, 작업 영역 미스매칭이 감지되는 즉시 빨간색 위험 차단 모달을 생성하여 오체결을 막습니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Logs Panel inside Left side -->
+                <div class="border-t border-slate-800 pt-4 mt-4">
+                    <h3 class="text-xs uppercase font-bold text-slate-400 mb-2 tracking-wider flex justify-between">
+                        <span>실시간 안전 모니터링 로그</span>
+                        <button onclick="clearLogs()" class="text-[10px] text-slate-500 hover:text-amber-500">전체 지우기</button>
+                    </h3>
+                    <div id="log-box" class="h-44 overflow-y-auto bg-black rounded-lg p-2.5 font-mono text-[10px] text-emerald-400 space-y-1 scrollbar-thin">
+                        [System] 실시간 안전 데이터 감시 준비 완료.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Middle: High-Fidelity Mobile App Emulator (APK Representation) -->
+        <section class="lg:col-span-4 flex justify-center items-center">
+            <div class="phone-container w-full max-w-[350px] bg-slate-950 aspect-[9/19] flex flex-col relative overflow-hidden">
+                
+                <!-- Phone Top Camera Notch -->
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-slate-900 rounded-b-xl z-50 flex justify-center items-center">
+                    <div class="w-2.5 h-2.5 bg-black rounded-full"></div>
+                </div>
+
+                <!-- Phone Top Bar Status -->
+                <div class="px-5 pt-7 pb-2 flex justify-between text-[11px] text-slate-400 z-10 tech-font">
+                    <span>11:57 AM</span>
+                    <div class="flex items-center gap-1">
+                        <span>LTE 5G</span>
+                        <span>[🔋 100%]</span>
+                    </div>
+                </div>
+
+                <!-- App Inner Window (Scrollable area) -->
+                <div class="flex-grow flex flex-col justify-between p-4 bg-slate-900 rounded-t-3xl overflow-y-auto relative z-10">
+                    
+                    <!-- App Header -->
+                    <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">🛡️</span>
+                            <div>
+                                <h4 class="text-xs font-bold text-white">Smart LOTO App</h4>
+                                <p class="text-[9px] text-slate-400">Ver 1.5.0 (정비사 인증용)</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[9px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full" id="phone-current-user-role">작업자</span>
+                        </div>
+                    </div>
+
+                    <!-- User Selector within Mobile (For Simulation convenience) -->
+                    <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 mt-3">
+                        <label class="text-[9px] text-amber-500 font-bold uppercase block mb-1">앱 로그인 사용자 변경</label>
+                        <select id="user-select" onchange="changeUser()" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                            <option value="workerA">🧑‍🔧 강동우 (A조 작업자 - 1호기 배정)</option>
+                            <option value="workerB">🧑‍🔧 김철수 (B조 작업자 - 1호기 배정)</option>
+                            <option value="safetyManager">👮 박정식 (선임 안전총괄책임자)</option>
+                            <option value="factoryManager">👨‍💼 이만식 (원격 공장장)</option>
+                        </select>
+                    </div>
+
+                    <!-- Middle Interactive Content Dynamic Space -->
+                    <div id="phone-dynamic-interface" class="flex-grow flex flex-col justify-center my-4">
+                        <!-- Content rendered dynamically via JS based on login user and lock state -->
+                    </div>
+
+                    <!-- Phone Bottom Action buttons / Multi-Sign Trigger Buttons (Visible only to proper roles) -->
+                    <div id="bypass-action-container" class="hidden space-y-2 mt-auto">
+                        <div class="p-2.5 bg-red-950/40 border border-red-900/40 rounded-xl text-center">
+                            <p class="text-[10px] text-red-400 font-bold">⚠️ 미해제 비상 오버라이드 감지</p>
+                            <button onclick="openBypassModal()" class="mt-2 w-full bg-red-600 hover:bg-red-700 text-white font-bold py-1.5 rounded text-[10px] transition">
+                                원격 다중 서명 예외 절차 개시
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Safety Manager Release Control Button -->
+                    <div id="safety-manager-panel" class="hidden space-y-2 mt-auto bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                        <p class="text-[10px] text-blue-400 font-bold">👮 안전총괄책임자 검수 패널</p>
+                        <button onclick="finalMasterRelease(1)" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded text-[10px] font-bold transition">
+                            1호기 육안 검증 후 재가동 승인
+                        </button>
+                    </div>
+
+                    <!-- Phone Bottom Nav Pill -->
+                    <div class="w-24 h-1 bg-slate-700 rounded-full mx-auto mt-2"></div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Right: Industrial Plant Monitoring Dashboard & Device panel -->
+        <section class="lg:col-span-4 space-y-4">
+            
+            <!-- Real-time Facility Status -->
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4 h-full flex flex-col justify-start">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        🏭 공장 모니터링 대시보드 (서버 웹 관제)
+                    </h2>
+                    <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                        Live Server
+                    </span>
+                </div>
+
+                <!-- Machine 1 Card -->
+                <div id="machine-card-1" class="p-4 rounded-xl border transition-all duration-300 bg-slate-900 border-slate-800">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-sm text-white">⚙️ 1호기 메인 배합 가동기</h3>
+                                <span class="text-[9px] bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/30">강동우, 김철수 배정</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">LOTO NFC ID: <code class="text-amber-400 tech-font font-bold text-[11px]">NFC-SYS-M01</code></p>
+                        </div>
+                        <span id="m1-power-status" class="bg-emerald-500 text-slate-950 text-xs font-bold px-2 py-0.5 rounded uppercase">OPERATION ON</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <div class="bg-slate-950 p-2.5 rounded border border-slate-800">
+                            <span class="text-[9px] text-slate-500 block">스마트 자물쇠 잠금 상태</span>
+                            <span id="m1-lock-text" class="text-xs font-bold text-emerald-400">UNLOCKED (해제)</span>
+                        </div>
+                        <div class="bg-slate-950 p-2.5 rounded border border-slate-800">
+                            <span class="text-[9px] text-slate-500 block">체결 중인 현장 정비사 수</span>
+                            <span id="m1-active-workers-count" class="text-xs font-bold text-slate-400">0 명</span>
+                        </div>
+                    </div>
+
+                    <!-- Visual Safety Manager Clearance Status Panel -->
+                    <div id="m1-clearance-panel" class="mt-3 bg-slate-950 p-3 rounded border border-slate-800 flex justify-between items-center">
+                        <div>
+                            <span class="text-[9px] text-slate-500 block">재가동 최종 승인 권한 (책임자 교차검수)</span>
+                            <span id="m1-clearance-status-text" class="text-[11px] font-bold text-emerald-400">✓ 검수 완료 (안전 승인 상태)</span>
+                        </div>
+                        <span id="m1-clearance-badge" class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                    </div>
+
+                    <!-- Active Worker List inside Device -->
+                    <div class="mt-3 bg-slate-950 p-2.5 rounded border border-slate-800">
+                        <span class="text-[9px] text-slate-500 block">LOTO 등록 실시간 작업자 세션 :</span>
+                        <div id="m1-worker-list" class="flex gap-2 flex-wrap mt-1 text-[11px] text-slate-300">
+                            <span class="text-slate-500 italic">현재 체결된 작업자가 없습니다.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Machine 2 Card -->
+                <div id="machine-card-2" class="p-4 rounded-xl border bg-slate-900 border-slate-800">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-sm text-white">⚙️ 2호기 원료 고압 가열기</h3>
+                                <span class="text-[9px] bg-red-500/10 text-red-400 px-2 py-0.5 rounded border border-red-500/30">고위험군 기기</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">LOTO NFC ID: <code class="text-amber-400 tech-font font-bold text-[11px]">NFC-SYS-M02</code></p>
+                        </div>
+                        <span id="m2-power-status" class="bg-emerald-500 text-slate-950 text-xs font-bold px-2 py-0.5 rounded uppercase">OPERATION ON</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <div class="bg-slate-950 p-2.5 rounded border border-slate-800">
+                            <span class="text-[9px] text-slate-500 block">스마트 자물쇠 잠금 상태</span>
+                            <span id="m2-lock-text" class="text-xs font-bold text-emerald-400">UNLOCKED (해제)</span>
+                        </div>
+                        <div class="bg-slate-950 p-2.5 rounded border border-slate-800">
+                            <span class="text-[9px] text-slate-500 block">체결 중인 현장 정비사 수</span>
+                            <span id="m2-active-workers-count" class="text-xs font-bold text-slate-400">0 명</span>
+                        </div>
+                    </div>
+
+                    <!-- Visual Safety Manager Clearance Status Panel for Machine 2 -->
+                    <div id="m2-clearance-panel" class="mt-3 bg-slate-950 p-3 rounded border border-slate-800 flex justify-between items-center">
+                        <div>
+                            <span class="text-[9px] text-slate-500 block">재가동 최종 승인 권한 (책임자 교차검수)</span>
+                            <span id="m2-clearance-status-text" class="text-[11px] font-bold text-emerald-400">✓ 검수 완료 (안전 승인 상태)</span>
+                        </div>
+                        <span id="m2-clearance-badge" class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom System Alert Modal (Replaces browser alert) -->
+    <div id="system-alert-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-slate-950 rounded-2xl border-2 border-red-500 w-full max-w-sm overflow-hidden shadow-2xl">
+            <div class="bg-red-950/30 px-5 py-3 border-b border-red-900/50 flex justify-between items-center">
+                <span class="text-xs font-bold text-red-400 flex items-center gap-1.5">
+                    ⚠️ 실시간 시스템 차단 경보 (휴먼 에러 방지)
+                </span>
+                <button onclick="closeSystemAlert()" class="text-slate-400 hover:text-white text-xs">✕</button>
+            </div>
+            <div class="p-5 space-y-3">
+                <p id="system-alert-message" class="text-xs text-slate-200 leading-relaxed font-semibold">
+                    알림 메시지 본문
+                </p>
+            </div>
+            <div class="bg-slate-900 px-5 py-3 flex justify-end border-t border-slate-800">
+                <button onclick="closeSystemAlert()" class="bg-red-600 hover:bg-red-500 text-white font-bold px-4 py-1.5 rounded text-[10px] transition">
+                    확인 및 위험 조치하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Bypass Multi-Sign Modal (Pop-up Simulation) -->
+    <div id="bypass-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-slate-900 rounded-2xl border border-red-500/50 w-full max-w-lg overflow-hidden shadow-2xl">
+            
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-red-950 to-slate-950 px-6 py-4 border-b border-red-900/50 flex justify-between items-center">
+                <h3 class="text-base font-bold text-red-400 flex items-center gap-2">
+                    🚨 비상 LOTO 강제 바이패스 절차 (Emergency Bypass Lockout)
+                </h3>
+                <button onclick="closeBypassModal()" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+
+            <!-- Modal Body (3-Step Pipeline View) -->
+            <div class="p-6 space-y-5">
+                
+                <!-- STEP 1: Location Verification -->
+                <div class="border-b border-slate-800 pb-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-300">1단계 : 지오펜싱 위치 검증 (Geo-Fencing Check)</span>
+                        <span id="step1-status" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded">미검증</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">LOTO를 걸어둔 채 연락이 두절된 '강동우' 작업자의 스마트폰 GPS 및 실내망 이탈 여부를 분석하여 실제 외부 퇴근 상태인지 1차로 데이터 매칭을 시행합니다.</p>
+                    <button onclick="executeBypassStep1()" class="mt-2 text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 px-3 py-1.5 rounded font-bold border border-slate-700">
+                        📡 기지국 및 GPS 측위 신호 조회
+                    </button>
+                </div>
+
+                <!-- STEP 2: Multi-Signature -->
+                <div class="border-b border-slate-800 pb-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-300">2단계 : 책임자 다중 원격 서명 (Multi-Signatures)</span>
+                        <span id="step2-status" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded">0 / 2 승인</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">임의 전력 공급을 막기 위해, 최고 의사 결정자인 공장장과 안전관리 전문가 2인의 디지털 생체 서명 결재가 원격으로 접수되어야 합니다.</p>
+                    <div class="flex gap-2 mt-2">
+                        <button id="sign-btn-factory" onclick="executeBypassStep2(1)" class="flex-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 rounded border border-slate-700 font-medium">
+                            공장장 (이만식) 지문 결재
+                        </button>
+                        <button id="sign-btn-safety" onclick="executeBypassStep2(2)" class="flex-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 rounded border border-slate-700 font-medium">
+                            안전전문가 (박정식) Face ID 결재
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Audit Trail Log -->
+                <div>
+                    <span class="text-xs font-bold text-slate-300 block">3단계 : 강제 해제 사유 강제 입력 및 현장 육안사진 등록</span>
+                    <p class="text-[11px] text-slate-500 mt-1">강제 복구 후 전원 인가 시 사망사고 발생의 법적 주체를 규명하기 위하여, 사유 기입 및 정비 부스 내부 폐쇄회로(CCTV) 혹은 실사 이미지를 등록합니다.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mt-3">
+                        <div class="md:col-span-8">
+                            <textarea id="bypass-reason" placeholder="예) 강동우 작업자 야간 정비 후 LOTO 미해제 퇴근 검증 완료. 현장 빈 공간 확인 및 전원 원격 강제 바이패스 승인함." class="w-full h-16 bg-slate-950 border border-slate-800 text-xs rounded p-2 text-white focus:outline-none focus:border-red-500"></textarea>
+                        </div>
+                        <div class="md:col-span-4 flex flex-col justify-center items-center bg-slate-950 border border-slate-800 rounded">
+                            <span class="text-[10px] text-slate-500">현장 안전 카메라</span>
+                            <span class="text-xs text-red-500 font-bold mt-1">📸 촬영 완료</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-slate-950 px-6 py-4 flex justify-between items-center border-t border-slate-800">
+                <span class="text-[10px] text-slate-400">모든 바이패스 기동 기록은 안전보건공단 감사 DB로 실시간 백업됩니다.</span>
+                <button onclick="submitFinalBypass()" class="bg-red-600 hover:bg-red-500 text-white font-bold px-4 py-2 rounded text-xs transition">
+                    🚨 안전 바이패스 전송
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer Credit -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-4 px-6 text-center text-xs text-slate-500">
+        <p>© 2026 Smart Safety Industrial Solution - Smart LOTO Mobile Interface Simulator</p>
+    </footer>
+
+    <!-- LOGIC SCRIPT -->
+    <script>
+        // State variables
+        let users = {
+            workerA: { name: "강동우", role: "작업자 (A조)", id: "workerA", machineId: 1, isLocked: false },
+            workerB: { name: "김철수", role: "작업자 (B조)", id: "workerB", machineId: 1, isLocked: false },
+            safetyManager: { name: "박정식", role: "안전총괄책임자", id: "safetyManager", machineId: null },
+            factoryManager: { name: "이만식", role: "공장장", id: "factoryManager", machineId: null }
+        };
+
+        let machines = {
+            1: { name: "1호기 배합 가동기", power: "ON", lotoLocked: false, activeWorkers: [], safetyManagerCleared: true },
+            2: { name: "2호기 원료 가열기", power: "ON", lotoLocked: false, activeWorkers: [], safetyManagerCleared: true }
+        };
+
+        let currentUser = users.workerA;
+
+        // Bypass Simulation state
+        let bypassStep1Completed = false;
+        let bypassStep2ManagerSigned = false;
+        let bypassStep2SafetySigned = false;
+
+        // Custom Modal Alert Helper
+        function triggerSystemAlert(message) {
+            document.getElementById('system-alert-message').innerHTML = message;
+            document.getElementById('system-alert-modal').classList.remove('hidden');
+        }
+
+        function closeSystemAlert() {
+            document.getElementById('system-alert-modal').classList.add('hidden');
+        }
+
+        // Initialize display
+        function init() {
+            changeUser();
+            updateDashboard();
+        }
+
+        // Add to log console
+        function addLog(message) {
+            const logBox = document.getElementById('log-box');
+            const timestamp = new Date().toLocaleTimeString();
+            logBox.innerHTML += `<div class="text-[10px] text-emerald-400 mt-1"><span class="text-slate-500">[${timestamp}]</span> ${message}</div>`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('log-box').innerHTML = '<div class="text-[10px] text-slate-500">[System] 로그 전체 지우기가 시행되었습니다.</div>';
+        }
+
+        // Set Scene presets matching real accident scenarios
+        function setScenario(scNum) {
+            clearLogs();
+            addLog(`⚡ [시나리오 0${scNum}] 리얼리티 시뮬레이션 개시`);
+            
+            // Reset state
+            machines[1] = { name: "1호기 배합 가동기", power: "ON", lotoLocked: false, activeWorkers: [], safetyManagerCleared: true };
+            machines[2] = { name: "2호기 원료 가열기", power: "ON", lotoLocked: false, activeWorkers: [], safetyManagerCleared: true };
+            users.workerA.isLocked = false;
+            users.workerB.isLocked = false;
+            
+            if (scNum === 1) {
+                addLog("💥 [위험 분석] 강동우(A조)와 김철수(B조)가 동일한 1호기 내부로 들어가 가동 축을 교차 정비하는 2대 조 정비 상황입니다.");
+                
+                // Simulate both locks
+                users.workerA.isLocked = true;
+                machines[1].activeWorkers.push("강동우");
+                machines[1].lotoLocked = true;
+                machines[1].power = "LOCKED OFF";
+                machines[1].safetyManagerCleared = false; // Requires final inspection
+
+                users.workerB.isLocked = true;
+                machines[1].activeWorkers.push("김철수");
+                
+                addLog("🚨 [LOTO 체결] 강동우와 김철수가 1호기에 개별 스마트 락을 이중 결착하여 중앙 동력을 강제 차단(LOCKED OFF)했습니다.");
+                addLog("💡 [수행 테스트] 강동우(A조)로 로그인된 상태에서 하단의 녹색 'LOTO 해제' 버튼을 터치하여 강동우 자물쇠가 풀리더라도, 김철수가 기계 안에 남아있어 마스터 안전 락이 계속 유지되는 구조를 좌측/우측 패널의 상태변화로 증명하십시오.");
+                
+                document.getElementById('user-select').value = "workerA";
+                changeUser();
+            } else if (scNum === 2) {
+                addLog("💥 [위험 분석] 작업자 강동우가 1호기 정비 완료 후 모바일 마스터 락 해제를 잊고 곧바로 공장 외부로 무단 퇴근해버린 상황입니다.");
+                
+                users.workerA.isLocked = true;
+                machines[1].activeWorkers.push("강동우");
+                machines[1].lotoLocked = true;
+                machines[1].power = "LOCKED OFF";
+                machines[1].safetyManagerCleared = false;
+                
+                addLog("🔒 1호기 동력이 원천 잠겨 작동 불능입니다. 강동우의 고유 생체인증이 필요해 임의 절단이 불가능한 교착 상황입니다.");
+                addLog("💡 [수행 테스트] 앱 상단의 로그인을 '안전총괄책임자' 혹은 '공장장'으로 전격 교체한 뒤 활성화되는 '원격 다중 서명 예외 절차 개시' 버튼을 구동해 보십시오.");
+                
+                document.getElementById('user-select').value = "safetyManager";
+                changeUser();
+            } else if (scNum === 3) {
+                addLog("💥 [위험 분석] 작업자 강동우는 원래 1호기 정비 승인을 받았습니다. 그러나 피로와 인적 오류로 2호기 전원 차단기에 접근하고 LOTO 태깅을 시도하는 오체결 위험 상황입니다.");
+                
+                addLog("💡 [수행 테스트] 앱 사용자를 '강동우'로 설정한 채 모바일 내부의 '2호기 NFC 태그' 가상 터치 버튼을 스캔하여, 오체결 매칭 에러 모달이 즉각 구동되며 프로세스가 차단되는 안전 장치를 확인하십시오.");
+                
+                document.getElementById('user-select').value = "workerA";
+                changeUser();
+            }
+            updateDashboard();
+        }
+
+        // Change App Login User
+        function changeUser() {
+            const selectedVal = document.getElementById('user-select').value;
+            currentUser = users[selectedVal];
+
+            // Update mobile app UI depending on user role
+            document.getElementById('phone-current-user-role').innerText = currentUser.role;
+            
+            // Adjust custom controls visible in mobile for managers
+            const bypassBtnArea = document.getElementById('bypass-action-container');
+            const safetyPanel = document.getElementById('safety-manager-panel');
+
+            // Reset visibility
+            bypassBtnArea.classList.add('hidden');
+            safetyPanel.classList.add('hidden');
+
+            if (currentUser.id === 'workerA' || currentUser.id === 'workerB') {
+                // Done in renderPhoneUI
+            } else {
+                // If Manager or Safety Officer, they can do remote release / bypasses
+                if (machines[1].lotoLocked || machines[2].lotoLocked) {
+                    bypassBtnArea.classList.remove('hidden');
+                }
+                
+                if (currentUser.id === 'safetyManager') {
+                    // Only show safety control panel if machine is waiting for manager clearance
+                    if (!machines[1].safetyManagerCleared || !machines[2].safetyManagerCleared) {
+                        safetyPanel.classList.remove('hidden');
+                    }
+                }
+            }
+
+            renderPhoneUI();
+            updateDashboard();
+        }
+
+        // Render dynamic content inside the phone
+        function renderPhoneUI() {
+            const container = document.getElementById('phone-dynamic-interface');
+            container.innerHTML = '';
+
+            // 1. Worker Role View
+            if (currentUser.id === 'workerA' || currentUser.id === 'workerB') {
+                const assignedMachine = machines[currentUser.machineId];
+                
+                if (currentUser.isLocked) {
+                    // WORKER IS LOCKED STATE: Show explicit, heavy-duty UNLOCK PANEL (Addresses User's requirement)
+                    container.innerHTML = `
+                        <div class="bg-red-950/40 border-2 border-red-500/80 p-4 rounded-2xl text-center space-y-4 pulse-phone-lock">
+                            <div class="flex items-center justify-center gap-2">
+                                <span class="text-2xl animate-bounce">⚠️</span>
+                                <h5 class="text-xs font-bold text-red-400 uppercase tracking-wider">LOTO 스마트 락 체결 (정비 모드)</h5>
+                            </div>
+                            
+                            <div class="bg-slate-950/80 p-3 rounded-xl border border-red-900/40 text-left">
+                                <span class="text-[9px] text-slate-500 block">정비 대상 장치</span>
+                                <span class="text-xs font-bold text-white">${assignedMachine.name}</span>
+                                <div class="mt-2 text-[9px] text-slate-400 space-y-0.5">
+                                    <span class="text-red-400 font-bold block mb-1">■ 현장 필수 안전 수칙:</span>
+                                    • 잔류 가스 및 수동 잔류 에너지를 완전히 방전할 것<br>
+                                    • 절연 보호 장구를 절대 해제하지 말 것<br>
+                                    • 정비 완료 시 주변 인원 후퇴를 육안 확인할 것
+                                </div>
+                            </div>
+
+                            <div class="space-y-2 pt-2">
+                                <p class="text-[9.5px] text-slate-300 font-semibold">정비를 최종 완료했다면 아래 '정비완료 생체 서명 해제' 버튼을 터치하여 안전하게 이탈을 신청하십시오.</p>
+                                <!-- EXPLICIT UNLOCK BUTTON WITH GREEN HIGHLIGHT (Requested Fix) -->
+                                <button onclick="simulateNFCTag(${currentUser.machineId})" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-slate-950 font-black py-4 px-4 rounded-xl text-xs shadow-lg shadow-emerald-500/30 active:scale-95 transition-all flex items-center justify-center gap-2 border border-emerald-400/50">
+                                    🔓 정비 완료 & LOTO 안전 해제 (생체인증)
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // WORKER IS UNLOCKED STATE: Show Lock initiation panel
+                    container.innerHTML = `
+                        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-center space-y-4">
+                            <div class="w-14 h-14 rounded-full bg-amber-500/10 mx-auto flex items-center justify-center text-2xl text-amber-400 border border-amber-500/20 animate-pulse">
+                                📡
+                            </div>
+                            <div>
+                                <h5 class="text-xs font-bold text-white">LOTO 스마트 NFC 접촉 대기</h5>
+                                <p class="text-[9px] text-slate-400 mt-1">현장 설비 분전반에 부착된 NFC 장치에 접촉하여 본인 확인 및 전원 완전 차단을 등록하십시오.</p>
+                            </div>
+                            
+                            <div class="bg-slate-900 p-2.5 rounded-lg text-left text-[9px] text-slate-400 space-y-1">
+                                <span class="text-amber-500 font-bold block">■ 내 정비 스케줄 배정 :</span>
+                                <div>배정 작업자: <b class="text-white">${currentUser.name}</b></div>
+                                <div>배정 설비구역: <b class="text-white">${assignedMachine.name}</b></div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <span class="text-[9px] text-slate-500 block uppercase font-bold">시뮬레이션 스마트폰 NFC 스캔</span>
+                                <div class="flex gap-2">
+                                    <button onclick="simulateNFCTag(1)" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2 rounded-lg text-[10px] transition shadow-md shadow-amber-500/10">
+                                        1호기 NFC 스캔
+                                    </button>
+                                    <button onclick="simulateNFCTag(2)" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded-lg text-[10px] transition border border-slate-700">
+                                        2호기 NFC 스캔
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } 
+            // 2. Manager Role View
+            else {
+                let activeLocksStr = "";
+                if (machines[1].lotoLocked) activeLocksStr += "1호기 [🔒 정비중] ";
+                if (machines[2].lotoLocked) activeLocksStr += "2호기 [🔒 정비중] ";
+                if (!activeLocksStr) activeLocksStr = "실시간 차단 설비 없음";
+
+                container.innerHTML = `
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-blue-900/40 text-center space-y-4">
+                        <div class="w-14 h-14 rounded-full bg-blue-500/10 mx-auto flex items-center justify-center text-2xl text-blue-400 border border-blue-500/20">
+                            👮
+                        </div>
+                        <div>
+                            <h5 class="text-xs font-bold text-white">현장 안전 총괄 통제모드</h5>
+                            <p class="text-[9px] text-slate-400 mt-1">실시간 전력 흐름 및 디지털 가중치 상태를 상시 감독할 수 있습니다.</p>
+                        </div>
+                        
+                        <div class="bg-slate-900/80 p-3 rounded-xl border border-blue-900/20 text-left text-[9px] space-y-1.5 text-slate-300">
+                            <span class="text-blue-400 font-bold block">■ 전체 라인 모니터링:</span>
+                            <div>현재 전원 잠금 기기: <b class="text-amber-400">${activeLocksStr}</b></div>
+                            <div>위험 오버라이드 유무: <b class="text-emerald-400">데이터 정합성 이상없음</b></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Simulating the Mobile Device tapping on physical NFC stickers
+        function simulateNFCTag(machineId) {
+            if (currentUser.id !== 'workerA' && currentUser.id !== 'workerB') {
+                triggerSystemAlert("<b>NFC 스캔 조작 오류</b><br><br>스마트 LOTO 체결 및 해제는 분전반 현장에서 고유 물리 암호가 탑재된 스마트폰으로 배정된 엔지니어만 터치 동작이 가능합니다.");
+                return;
+            }
+
+            // 시나리오 3: 물리 오체결 방지 (Mismatch check)
+            if (currentUser.machineId !== machineId) {
+                addLog(`⚠️ [오체결 방지 기동] 정비사 [${currentUser.name}]가 배정 외 기기인 [${machines[machineId].name}] LOTO 잠금을 시도하여 차단되었습니다.`);
+                triggerSystemAlert(`⚠️ <b>LOTO 영역 오체결 감지 차단!</b><br><br>현재 작업자는 <b>${machines[currentUser.machineId].name}</b>에 정비 배정되었습니다.<br><br>오정비로 인한 다른 기계의 급작스러운 작동을 방지하기 위하여 배정되지 않은 <b>${machines[machineId].name}</b>의 스마트 LOTO 기동을 원천 통제했습니다.`);
+                return;
+            }
+
+            const targetMachine = machines[machineId];
+
+            if (!currentUser.isLocked) {
+                // LOCK PROCEDURE (LOTO 결착)
+                currentUser.isLocked = true;
+                targetMachine.lotoLocked = true;
+                targetMachine.power = "LOCKED OFF";
+                targetMachine.safetyManagerCleared = false; // Requires final inspection after unlocking
+                
+                if (!targetMachine.activeWorkers.includes(currentUser.name)) {
+                    targetMachine.activeWorkers.push(currentUser.name);
+                }
+
+                addLog(`🔒 [LOTO 스마트 락 가동] 작업자 [${currentUser.name}]가 ${targetMachine.name} 전력 차단기에 스마트폰 생체 정보 매칭 및 체결을 완료했습니다.`);
+            } else {
+                // UNLOCK PROCEDURE (LOTO 해제 신청)
+                currentUser.isLocked = false;
+                
+                // Remove worker from active lists
+                const index = targetMachine.activeWorkers.indexOf(currentUser.name);
+                if (index > -1) {
+                    targetMachine.activeWorkers.splice(index, 1);
+                }
+
+                addLog(`🔓 [LOTO 정비완료 이탈] 작업자 [${currentUser.name}]가 ${targetMachine.name} 정비 영역을 완전 탈출 및 스마트 락 해제를 서명했습니다.`);
+
+                // 시나리오 1: 다중 작업 소통 오류 해결 체크
+                if (targetMachine.activeWorkers.length > 0) {
+                    addLog(`ℹ️ [이중 잠금 유지] 다른 조 작업자가 여전히 설비 내부에 남아있어, 전원 차단 상태(LOCKED OFF)가 강제 유지됩니다.`);
+                } else {
+                    addLog(`🔒 현장 내 잔류 작업자 전원 이탈 확인. 2단계 가동 절차인 [안전관리자 최종 육안 점검] 단계로 전환됩니다. (임의 가동 거부 상태)`);
+                }
+            }
+
+            changeUser(); // This triggers UI update and dashboard sync
+        }
+
+        // Update Central Dashboard elements (Representing factory's state)
+        function updateDashboard() {
+            for (let id in machines) {
+                const mac = machines[id];
+                const card = document.getElementById(`machine-card-${id}`);
+                const powerBadge = document.getElementById(`m${id}-power-status`);
+                const lockText = document.getElementById(`m${id}-lock-text`);
+                const workerCountText = document.getElementById(`m${id}-active-workers-count`);
+                const clearanceText = document.getElementById(`m${id}-clearance-status-text`);
+                const clearanceBadge = document.getElementById(`m${id}-clearance-badge`);
+
+                // Style based on state
+                if (mac.lotoLocked) {
+                    card.className = "p-4 rounded-xl border transition-all duration-300 bg-red-950/20 border-red-500/50 pulse-danger";
+                    powerBadge.innerText = "LOCKED OFF";
+                    powerBadge.className = "bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded uppercase";
+                    lockText.innerText = "🔒 LOCKED (차단 유지)";
+                    lockText.className = "text-xs font-bold text-red-400 animate-pulse";
+                    
+                    // Safety Clearance logic when locked
+                    if (mac.activeWorkers.length > 0) {
+                        clearanceText.innerText = "⚠️ 내부 정비원 작업 진행 중 (해제 불가)";
+                        clearanceText.className = "text-[11px] font-bold text-red-400";
+                        clearanceBadge.className = "w-3 h-3 rounded-full bg-red-500 animate-pulse";
+                    } else {
+                        // All workers unlocked, but waiting for safety manager
+                        clearanceText.innerText = "⚠️ 가동 대기 (안전책임자의 방치도구 여부 육안 교차 점검 대기)";
+                        clearanceText.className = "text-[11px] font-bold text-amber-400 animate-pulse";
+                        clearanceBadge.className = "w-3 h-3 rounded-full bg-amber-500 animate-ping";
+                    }
+                } else {
+                    card.className = "p-4 rounded-xl border transition-all duration-300 bg-slate-900 border-slate-800";
+                    powerBadge.innerText = "OPERATION ON";
+                    powerBadge.className = "bg-emerald-500 text-slate-950 text-xs font-bold px-2 py-0.5 rounded uppercase";
+                    lockText.innerText = "🔓 UNLOCKED (정상 구동 가)";
+                    lockText.className = "text-xs font-bold text-emerald-400";
+                    
+                    clearanceText.innerText = "✓ 안전 검수 승인 완료 (동력 복구 가능)";
+                    clearanceText.className = "text-[11px] font-bold text-emerald-400";
+                    clearanceBadge.className = "w-3 h-3 rounded-full bg-emerald-500";
+                }
+
+                // Active Workers
+                workerCountText.innerText = `${mac.activeWorkers.length} 명`;
+
+                // Update Worker list badges inside UI
+                if (id == 1) {
+                    const workerListDiv = document.getElementById('m1-worker-list');
+                    if (mac.activeWorkers.length === 0) {
+                        workerListDiv.innerHTML = `<span class="text-slate-500 italic">현재 체결된 작업자가 없습니다.</span>`;
+                    } else {
+                        workerListDiv.innerHTML = mac.activeWorkers.map(w => 
+                            `<span class="bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2 py-1 rounded-full text-[10px] font-bold">🧑‍🔧 ${w} (체결중)</span>`
+                        ).join('');
+                    }
+                }
+            }
+        }
+
+        // Safety Officer final clearance
+        function finalMasterRelease(machineId) {
+            const mac = machines[machineId];
+            if (mac.activeWorkers.length > 0) {
+                triggerSystemAlert(`⚠️ <b>마스터 안전 승인 거부</b><br><br>해당 가동기 내부 설비에 정비원이 여전히 정비 중으로 식별되었습니다.<br><br>안전을 위해 잔류 작업자 전원 이탈(LOTO 스마트 락 해제)이 우선되어야 합니다.<br><br>내부 작업자: [<b>${mac.activeWorkers.join(', ')}</b>]`);
+                addLog(`👮 [안전관리자 승인 거부] 정비 중인 인원(${mac.activeWorkers.join(', ')})이 확인되어 가동 승인이 거부되었습니다.`);
+                return;
+            }
+
+            mac.lotoLocked = false;
+            mac.power = "ON";
+            mac.safetyManagerCleared = true;
+            addLog(`👮 [현장 검수 완료] 안전관리자 박정식이 기계 내 방치공구 확인, 보호덮개 체결 상태 점검을 마치고 최종 재가동을 승인했습니다. [${mac.name}] 전원 복구.`);
+            updateDashboard();
+            changeUser();
+        }
+
+        // ==========================================
+        // BYPASS MODAL PROTOCOLS (Scenario 2)
+        // ==========================================
+        function openBypassModal() {
+            document.getElementById('bypass-modal').classList.remove('hidden');
+        }
+
+        function closeBypassModal() {
+            document.getElementById('bypass-modal').classList.add('hidden');
+        }
+
+        function executeBypassStep1() {
+            // Geofencing verification
+            bypassStep1Completed = true;
+            document.getElementById('step1-status').innerText = "이탈 증명 성공";
+            document.getElementById('step1-status').className = "text-[10px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded font-bold border border-emerald-500/30";
+            addLog("📡 [지오펜싱 검증] 작업자 강동우의 기지국 무선 GPS 추적 성공: 공장 외각 15km 외 이탈 확인됨. (부재 상태 입증)");
+        }
+
+        function executeBypassStep2(roleId) {
+            if (!bypassStep1Completed) {
+                triggerSystemAlert("<b>1단계 절차 누락!</b><br><br>작업자의 지오펜싱 위치 검증을 통한 공장 외부 이탈 상태 확인이 수반되어야 승인 서명이 활성화됩니다.");
+                return;
+            }
+
+            if (roleId === 1) {
+                bypassStep2ManagerSigned = true;
+                document.getElementById('sign-btn-factory').innerText = "공장장 (이만식) 지문 인증 완료 ✓";
+                document.getElementById('sign-btn-factory').className = "flex-1 text-xs bg-emerald-950/40 text-emerald-400 py-1.5 rounded border border-emerald-500/30 font-bold";
+                addLog("✓ [교차 승인] 최고결재권자 공장장 이만식의 디지털 생체 서명이 매칭되었습니다.");
+            } else if (roleId === 2) {
+                bypassStep2SafetySigned = true;
+                document.getElementById('sign-btn-safety').innerText = "안전관리자 (박정식) Face ID 완료 ✓";
+                document.getElementById('sign-btn-safety').className = "flex-1 text-xs bg-emerald-950/40 text-emerald-400 py-1.5 rounded border border-emerald-500/30 font-bold";
+                addLog("✓ [교차 승인] 안전총괄책임자 박정식의 디지털 얼굴인식 일치 확인.");
+            }
+
+            if (bypassStep2ManagerSigned && bypassStep2SafetySigned) {
+                document.getElementById('step2-status').innerText = "교차승인 완료 (2/2)";
+                document.getElementById('step2-status').className = "text-[10px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded font-bold border border-emerald-500/30";
+            }
+        }
+
+        function submitFinalBypass() {
+            if (!bypassStep1Completed || !bypassStep2ManagerSigned || !bypassStep2SafetySigned) {
+                triggerSystemAlert("<b>안전 파이프라인 누락!</b><br><br>안전 지오펜싱 이력 검증(1단계) 및 최고 권한자 2인의 교차 디지털 승인(2단계) 절차가 이행되지 않으면 원격 강제 바이패스는 원천 거부됩니다.");
+                return;
+            }
+
+            const reason = document.getElementById('bypass-reason').value;
+            if (!reason.trim()) {
+                triggerSystemAlert("<b>감사 정보 누락!</b><br><br>법적 연계 추적 보장을 위해 원격 강제 안전 해제의 '명확한 기동 사유'를 입력하십시오.");
+                return;
+            }
+
+            // Successfully release bypass!
+            // Clear workers and locks
+            machines[1].activeWorkers = [];
+            machines[1].lotoLocked = false;
+            machines[1].power = "ON";
+            users.workerA.isLocked = false;
+
+            addLog(`🚨 [비상 LOTO 강제 바이패스 기동] 중앙 통제실에서 원격 강제 락 아웃 강제 전원 복구를 수행했습니다.`);
+            addLog(`📝 영구 감사 로그: "${reason}"`);
+            addLog(`🔒 1호기 배합 가동기 마스터 락 강제 해제 성공 및 정상 가동 제어 완료.`);
+
+            closeBypassModal();
+            updateDashboard();
+
+            // Reset bypass states
+            bypassStep1Completed = false;
+            bypassStep2ManagerSigned = false;
+            bypassStep2SafetySigned = false;
+            document.getElementById('step1-status').innerText = "미검증";
+            document.getElementById('step1-status').className = "text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded";
+            document.getElementById('step2-status').innerText = "0 / 2 승인";
+            document.getElementById('step2-status').className = "text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded";
+            document.getElementById('sign-btn-factory').className = "flex-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 rounded border border-slate-700 font-medium";
+            document.getElementById('sign-btn-factory').innerText = "공장장 (이만식) 지문 결재";
+            document.getElementById('sign-btn-safety').className = "flex-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 rounded border border-slate-700 font-medium";
+            document.getElementById('sign-btn-safety').innerText = "안전전문가 (박정식) Face ID 결재";
+            document.getElementById('bypass-reason').value = "";
+
+            changeUser();
+        }
+
+        // Run on start
+        window.onload = init;
+    </script>
+</body>
+</html>
